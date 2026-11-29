@@ -24,19 +24,20 @@ options(tidyverse.quiet = TRUE)
 
 
 class: inverse, bottom
-
+background-image: url(https://plus.unsplash.com/premium_photo-1681426592021-25ccd822c96a?q=80&w=2532&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D)
+background-size: cover
 
 # .Large[viz- and vocab-first intro to stats curricula: leveraging ggplot2 extension]
 ## .small[gg x ISI x EAPOST]
 ## .small[bit.ly/gg-eapost]
 
-#### .tiny[Dr. Evangeline Reynolds | 2026-11-20 | EAPOST webinar, Image credit: Silas Baisch, Upsplash]
+#### .tiny[Dr. Evangeline Reynolds | 2026-11-20 | EAPOST webinar, Image credit: Getty Images for Upsplash]
 
 
 ???
 
-background-image: url(https://images.unsplash.com/photo-1559827260-dc66d52bef19?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80) -->
-<!-- background-size: cover -->
+ -->
+<!--  -->
 
 ---
 
@@ -113,12 +114,14 @@ A little about me and teaching, viz, and programming background:
 
 ---
 
-# 'A ggplot2 grammar guide':
+## 'A ggplot2 grammar guide':
 
 
-<img src="images/clipboard-795892238.png" width="50%" />
+<img src="images/clipboard-795892238.png" width="45%" />
 
 ---
+
+### People love ggplot2 and the grammar/incrementalism:
 
 <img src="images/clipboard-3370603988.png" width="50%" />
 
@@ -306,13 +309,15 @@ ggplot() +
 
 --
 
-```{r , out.width= '50%'}
+```{r , out.width= '30%'}
 gapminder::gapminder |> 
   filter(year == 2002) |> 
-  ggplot(mapping = aes(y = lifeExp, #<<
-             x = gdpPercap, #<<
-             color = continent, #<<
-             size = pop)) + #<<
+  ggplot(mapping = aes(#<<
+    y = lifeExp, 
+    x = gdpPercap, 
+    color = continent, 
+    size = pop
+    )) + #<<
   geom_point() +
   ggchalkboard:::theme_rosling() 
 ```
@@ -321,7 +326,7 @@ gapminder::gapminder |>
 
 'A question that I'd wanted to ask ... was about this syntax...'
 
-```{r}
+```{r, out.width= '30%'}
 ggplot(cars) + 
    aes(x = dist) + #<<
    geom_histogram()
@@ -361,7 +366,7 @@ It's ...
 
 
 ---
-class: inverse, middle, center
+class: inverse
 
 # There's power in the conversation... 🗣️🗣️
 
@@ -396,14 +401,20 @@ Not GAISE compliant ... 'software should not crowd out statistical thinking'...
 
 ---
 
-And *not* as low of a level that you might need in a statistics class room....
 
+ggplot itself is *not* doesn't let you easily provide detail you might need in a statistics class room....
 
-<img src="images/clipboard-28910671.png" width="40%" />
+.pull-left[
 
+<img src="images/clipboard-28910671.png" width="80%" />
 
+]
 
+.pull-left[
 Linguist S.I. Hayakawa in 1939: "Language in Action." New York: Harcourt, Brace.
+
+h/t: The Ladder of Abstraction in Statistical Graphics by Andrew Gelman and Kaiser Fung
+]
 
 <!-- Where you have to connect all the ideas, and go from raw data to abstract ideas and inferential assertions. Base ggplot2 and extension I'd run across hadn't made these linkages, as *is* done by ISI book & applets — -->
 
@@ -445,7 +456,8 @@ Cobb: 'For most students, their noses stay too close to the canvas, they only se
 
 ---
 
-![](images/clipboard-4014439221.png)
+<img src="images/clipboard-4014439221.png" width="80%" />
+
 
 ---
 
@@ -564,11 +576,14 @@ p +
 
 ---
 
-# Branching of Binomial Distribution
+### Branching of Binomial Distribution
 
 ```{r}
 library(ggprop.test)
-tidy_dbinom(num_trials = 1, single_trial_prob = .5)
+tidy_dbinom(
+  num_trials = 1, #<<
+  single_trial_prob = .5
+  )
 ```
 
 ---
