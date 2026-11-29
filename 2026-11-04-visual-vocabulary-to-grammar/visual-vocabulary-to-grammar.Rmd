@@ -21,10 +21,26 @@ options(tidyverse.quiet = TRUE)
 
 ![](images/clipboard-1223926939.png)
 
-```{r}
+
+
+```{r, fig.height=20, fig.width=4}
 library(tidyverse)
 library(patchwork)
 library(ggstats)
+
+theme_set(theme_grey() + theme(panel.background = element_rect(fill = "lightyellow")))
+
+'mtcars |> 
+  ggplot() + 
+  aes(x = wt, y = mpg) + 
+  geom_point()' |>
+  ggram:::ggsyntax() ->
+syntax_plot
+
+syntax_plots <- syntax_plot / syntax_plot / syntax_plot / syntax_plot / syntax_plot / syntax_plot/ syntax_plot/ syntax_plot / plot_spacer() / plot_spacer() / plot_spacer() / plot_spacer() / plot_spacer()/ plot_spacer() 
+
+spacer_plots <- plot_spacer() / plot_spacer() / plot_spacer() / plot_spacer() / plot_spacer() / plot_spacer()/ plot_spacer() / plot_spacer() / plot_spacer() / plot_spacer() / plot_spacer() / plot_spacer() / plot_spacer()/ plot_spacer() 
+
 
 # Diverging Bar
 {set.seed(12345)
@@ -72,7 +88,7 @@ tibble(profit_losses = runif(100, -1, 1),
   plot_spacer() /plot_spacer() /plot_spacer() /plot_spacer()  ->
 deviation
 
-
+deviation | syntax_plots
 ```
 
 # Correlation: scatterplot, column-line timeline, connected scatterplot, Bubble, xy heatmap
@@ -144,6 +160,9 @@ correlation
 ![](images/clipboard-3136308355.png)
 
 ```{r}
+
+theme_set(theme_grey() + theme(panel.background = element_rect(fill = "pink")))
+
 
 # ordered bar
 {gapminder::gapminder |> 
@@ -310,7 +329,7 @@ ggplot() / ggplot() /ggplot() /ggplot() /ggplot()  /
 
 ggplot() / ggplot() /ggplot() /ggplot() /ggplot() /
 ggplot() / ggplot() /ggplot() /plot_spacer() /plot_spacer() / 
-  plot_spacer() /plot_spacer() /plot_spacer() /plot_spacer() -> spatial
+  plot_spacer() /plot_spacer() /plot_spacer() / plot_spacer() -> spatial
 
 ggplot() / ggplot() /ggplot() /ggplot() /plot_spacer() /
 plot_spacer() / plot_spacer() /plot_spacer() /plot_spacer() /plot_spacer() / 
@@ -323,10 +342,23 @@ plot_spacer() / plot_spacer() /plot_spacer() /plot_spacer() /plot_spacer() /
 
 
 ```{r, fig.width=80, fig.height=50}
-{deviation | ranking | distribution | change_over_time | magnitude | part_to_whole | spatial | flow} +
+add_panel_fill <- function(fill = "lightyellow", prop_white = .5){
+  theme(panel.background = element_rect(fill = fill |> scales::col_mix("white", amount = prop_white)))
+}
+
+{deviation & add_panel_fill(fill = "bisque")  | syntax_plots | spacer_plots |
+    ranking & add_panel_fill(fill = "seashell3") | syntax_plots | spacer_plots |
+    distribution &  add_panel_fill(fill = "lightblue2") |  syntax_plots | spacer_plots |
+    change_over_time & add_panel_fill(fill = "peachpuff1") |  syntax_plots | spacer_plots |
+    magnitude & add_panel_fill(fill = "mediumaquamarine") |  syntax_plots | spacer_plots |
+    part_to_whole & add_panel_fill(fill = "plum") |  syntax_plots | spacer_plots |
+    spatial & add_panel_fill(fill = "grey82") |  syntax_plots | spacer_plots |
+    flow & add_panel_fill(fill = "darkolivegreen3") | syntax_plots } +
   plot_annotation("Visual Vocabulary X ggplot2 ecosystem", 
                   theme = theme_gray(base_size = 50)) & 
   theme(legend.position = "none")
+
+
 
 
 ```

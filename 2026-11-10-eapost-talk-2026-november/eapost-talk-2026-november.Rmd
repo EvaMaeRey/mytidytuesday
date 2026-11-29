@@ -4,14 +4,16 @@ author: "Gina Reynolds"
 date: "2026-11-20"
 output:
   xaringan::moon_reader:
+    css: xaringan-themer.css
     lib_dir: libs
-    css: [default, hygge, ninjutsu]
     seal: false
     nature:
       ratio: 16:9
       highlightStyle: github
       highlightLines: true
       countIncrementalSlides: false
+      slideNumberFormat: "%current% / %total%"
+
 ---
 
 
@@ -22,29 +24,69 @@ options(tidyverse.quiet = TRUE)
 
 
 class: inverse, bottom
-background-image: url(https://images.unsplash.com/photo-1559827260-dc66d52bef19?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80)
-background-size: cover
+
 
 # .Large[viz- and vocab-first intro to stats curricula: leveraging ggplot2 extension]
 ## .small[gg x ISI x EAPOST]
 ## .small[bit.ly/gg-eapost]
+
 #### .tiny[Dr. Evangeline Reynolds | 2026-11-20 | EAPOST webinar, Image credit: Silas Baisch, Upsplash]
 
 
 ???
+
+background-image: url(https://images.unsplash.com/photo-1559827260-dc66d52bef19?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80) -->
+<!-- background-size: cover -->
 
 ---
 
 ```{r, include = F}
 # This is the recommended set up for flipbooks
 # you might think about setting cache to TRUE as you gain practice --- building flipbooks from scratch can be time consuming
-knitr::opts_chunk$set(fig.width = 6, fig.height = 4.5, message = FALSE, warning = FALSE, comment = "", cache = F)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 6.5, fig.retina = 3,
+                      message = FALSE, warning = FALSE, 
+                      comment = "", cache = F)
 library(flipbookr)
+
+
+library(xaringanthemer)
+library(xaringanExtra)
+
+# 1. Modern Theme & Typography
+style_duo_accent(
+  primary_color = "#1F4E78",     # Deep navy for headers/accents
+  secondary_color = "#D95F02",   # Warm orange for highlights
+  inverse_background_color = "#1F4E78",
+  inverse_text_color = "#FFFFFF",
+  header_font_google = google_font("Plus Jakarta Sans", "600", "700"),
+  text_font_google   = google_font("Inter", "400", "400i"),
+  code_font_google   = google_font("JetBrains Mono"),
+  base_font_size = "20px",
+  text_font_size = "1.05rem",
+  code_font_size = "0.85rem"
+)
+
+# 2. High-Impact xaringanExtra Defaults
+use_xaringan_extra(c(
+  "tile_view",      # Press 'O' to see an overview grid of all slides
+  "clipboard",      # Adds a one-click 'Copy' button to all code chunks
+  "panelset",       # Enables clean tabbed layouts inside slides
+  "tachyons",       # Adds utility CSS classes (e.g., .bg-washed-blue.pa3)
+  "freezeframe",    # Restarts GIFs from frame 1 when you enter a slide
+  "fit_screen"      # Press 'Alt/Option + F' to fit slides to any browser window
+))
+
+
 ```
 
-![](images/clipboard-661140228.png)
 
-Dr. Jennifer McNally, Inclusive Statistics this summer...
+# So glad to be in *real* conversation with EAPOST/ISI folks!
+
+--
+
+<img src="images/clipboard-661140228.png" width="20%" />
+
+Dr. Jennifer McNally, Dr. Laura Callis 'Inclusive Statistics' this summer...
 
 ---
 
@@ -89,7 +131,7 @@ A little about me and teaching, viz, and programming background:
 
 -   2020-2023 - Institutional Analytics and Math Intro to Statistics and Probability Instructor, Institutional Research Data Scientist...
 
-> The text differs from traditional texts in both content and pedagogy. Statistical inference is introduced using simulation-based methods in Chapter 1. This allows students to intuitively understand the process of inference from the very beginning of their course.
+> ## The text differs from traditional texts in both content and pedagogy. Statistical inference is introduced using simulation-based methods in Chapter 1. This allows students to intuitively understand the process of inference from the very beginning of their course.
 
 ---
 
@@ -103,7 +145,7 @@ A little about me and teaching, viz, and programming background:
 
 ---
 
-# GAISE grounded
+# ISI is GAISE-grounded
 
 EAPOST:
 
@@ -123,12 +165,14 @@ EAPOST:
 
 ---
 
-# But, missing gg code and grammar of graphics 😢
+# But, I was missing gg code and grammar of graphics 😢
 
-*"**I just don't see how a world that makes such wonderful things could be bad."***
+--
+
+> # "**I just don't see how a world that makes such wonderful things could be bad."**
 
 
-<img src="images/clipboard-2506441341.png" width="50%" />
+<!-- <img src="images/clipboard-2506441341.png" width="50%" /> -->
 
 
 ---
@@ -262,7 +306,7 @@ ggplot() +
 
 --
 
-```{r}
+```{r , out.width= '50%'}
 gapminder::gapminder |> 
   filter(year == 2002) |> 
   ggplot(mapping = aes(y = lifeExp, #<<
@@ -297,41 +341,41 @@ ggplot2 excels in:
 
 --
 
-# Temporal
+# Temporal Fidelity
 
 --
 
-# Fidelity
+It's ...
 
 --
 
-## process preserving... 
+## ... process preserving.
 
 --
 
-## conversation recording
+## ... conversation recording.
 
 --
 
-## idea tracing
+## ... idea tracing/transcribing.
 
 
 ---
+class: inverse, middle, center
 
-
-## There's magic is in the conversation... 🗣️🗣️
-
----
-
-But... ISI - a *cathedral of statistics*...
+# There's power in the conversation... 🗣️🗣️
 
 --
 
-*base* ggplot2, while conversational, is not enough...
+# But... ISI/EAPSOST envisions a *cathedral of statistics* ...
+
+--
+
+# *base* ggplot2, while fundamentally conversational, is not enough ...
 
 ---
 
-`r chunk_reveal("linear_modeling", title = "Linear model w/ base ggplot")`
+`r chunk_reveal("linear_modeling", title = "# Teach OLS with Base ggplot? 🫤")`
 
 ```{r linear_modeling, include = F}
 ggplot(mtcars) + 
@@ -384,6 +428,9 @@ Cobb: 'For most students, their noses stay too close to the canvas, they only se
 
 
 ---
+
+
+--
 
 # No.
 
@@ -496,7 +543,7 @@ p <- dolphin_data |>
 
 ---
 
-`r chunk_reveal("dolphin_simulation", title = "simulation based inference", font_size_code = "80%")`
+`r chunk_reveal("dolphin_simulation", title = "# Simulation Based Inference", font_size_code = "80%")`
 
 
 ```{r dolphin_simulation, include = F}
@@ -517,6 +564,7 @@ p +
 
 ---
 
+# Branching of Binomial Distribution
 
 ```{r}
 library(ggprop.test)
@@ -524,6 +572,8 @@ tidy_dbinom(num_trials = 1, single_trial_prob = .5)
 ```
 
 ---
+
+# Branching of Binomial Distribution
 
 
 ```{r}
@@ -534,6 +584,8 @@ tidy_dbinom(num_trials = 2, single_trial_prob = .5)
 
 ---
 
+# Branching of Binomial Distribution
+
 
 ```{r}
 library(ggprop.test)
@@ -542,6 +594,8 @@ tidy_dbinom(num_trials = 3, single_trial_prob = .5)
 
 
 ---
+
+# Branching of Binomial Distribution
 
 
 ```{r}
@@ -552,12 +606,16 @@ tidy_dbinom(num_trials = 4, single_trial_prob = .5)
 ---
 
 
+# Branching of Binomial Distribution
+
 ```{r}
 library(ggprop.test)
 tidy_dbinom(num_trials = 5, single_trial_prob = .5)
 ```
 
 ---
+
+# Branching of Binomial Distribution
 
 
 ```{r}
@@ -568,6 +626,30 @@ tidy_dbinom(num_trials = 6, single_trial_prob = .5)
 
 ---
 
+# Branching of Binomial Distribution
+
+
+```{r}
+library(ggprop.test)
+tidy_dbinom(num_trials = 7, single_trial_prob = .5)
+```
+
+---
+
+# Branching of Binomial Distribution
+
+
+```{r}
+library(ggprop.test)
+tidy_dbinom(num_trials = 8, single_trial_prob = .5)
+```
+
+
+
+---
+
+# Branching of Binomial Distribution
+
 
 ```{r}
 library(ggprop.test)
@@ -577,7 +659,7 @@ tidy_dbinom(num_trials = 16, single_trial_prob = .5)
 
 ---
 
-`r chunk_reveal("ttest", title = "## t test")`
+`r chunk_reveal("ttest", title = "## t-test")`
 
 ```{r ttest,include = F}
 library(ggt.test)
@@ -619,7 +701,7 @@ data_haircuts |>
 
 ---
 
-`r chunk_reveal("linearmodel", title = "## linear model")`
+`r chunk_reveal("linearmodel", title = "## OLS")`
 
 
 ```{r linearmodel, include = F}
