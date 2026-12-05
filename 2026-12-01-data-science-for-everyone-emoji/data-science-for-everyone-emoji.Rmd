@@ -1,0 +1,174 @@
+---
+title: "another experiment"
+author: "Evangeline Reynolds"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: TRUE
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, dev = "ragg_png")
+options(tidyverse.quiet = TRUE)
+```
+
+
+
+
+
+
+```{r}
+library(tidyverse)
+
+```
+
+## Experiment
+
+```{r, warning=F}
+theme_set(theme_bw())
+
+activities <- c("🧑‍🍳", 
+"🕺", 
+"🕺", 
+"🏌🏻‍♂️", 
+"🏐", 
+"⛹️‍♀️",
+"🏃🏽‍♀",
+"👩‍🏫",
+"👩‍🏫",
+"♟️",
+"🤹‍♀️",
+"🤰🏼",
+"👩‍🍼",
+"🪁")
+
+ggplot() + 
+  aes(id = activities) +
+  ggcirclepack::geom_circlepack() +
+  ggcirclepack::geom_circlepack_text(size = 18) + 
+  coord_equal() + 
+  labs(title = "A 'picture' of our attendees!")
+
+
+
+
+
+activities <- c("🧑‍🍳", 
+"🕺", 
+"🕺", 
+"🏌🏻‍♂️", 
+"🏐", 
+"⛹️‍♀️",
+"🏃🏽‍♀",
+"👩‍🏫",
+"👩‍🏫",
+"♟️",
+"🤹‍♀️",
+"🤰🏼",
+"👩‍🍼",
+"🪁")
+
+ggplot() + 
+  aes(id = activities) +
+  ggcirclepack::geom_circlepack() +
+  ggcirclepack::geom_circlepack_text(size = 18) + 
+  coord_equal() + 
+  labs(title = "A 'picture' of our attendees!")
+
+
+
+
+ggcirclepack <- function(id, ...){
+  
+ ggplot() + 
+  aes(id = {{id}}) +
+  ggcirclepack::geom_circlepack(...) +
+  ggcirclepack::geom_circlepack_text(...) + 
+  coord_equal()
+  
+}
+
+activities |> ggcirclepack(size = 18)
+
+chart_circlepack <- function(mapping = NULL, 
+                             ...,
+                             .geom_circlepack = ggcirclepack::geom_circlepack(mapping = NULL, ...), 
+                             .geom_circlepack_text = ggcirclepack::geom_circlepack_text(mapping = NULL, ...),
+                             .coord = coord_equal()
+                             ){
+  
+    list(.geom_circlepack, .geom_circlepack_text, .coord)
+  
+}
+
+tribble(~activity, ~count, 
+        "🕺",           4, 
+        "🏌🏻‍♂️"  ,   11, 
+        "🏐",          22,
+        "⛹️‍♀️" ,      16)|>
+  ggplot() + 
+  aes(id = activity, area = count) + 
+  chart_circlepack(fill = "aliceblue")
+
+
+last_plot() + 
+  scale_size(range = c(5,18)) + 
+  guides(size = "none")
+
+
+library(ggregions)
+
+# Step 1. Prepare reference data
+us_states_ref <- usmapdata::us_map() |>
+  select( 
+    state_name = full, # first variable will also be 'id' var, keep and drop
+    state_abbr = abbr, 
+    state_fips = fips,
+    geometry = geom,  # one column 'geometry' is required
+         )  
+
+# Step 2. Declare reference data
+set_regions(regions = us_states_ref)
+
+
+ggregion <- function(region){ 
+  
+  ggplot() + 
+  aes(region = {{region}}) + 
+  geom_region()
+  
+}
+
+
+c("Texas", "Indiana", "California") |> 
+  ggregion()
+
+
+
+
+
+
+
+
+```
+
+
+
+```{r}
+
+Sys.time() |> lubridate::ceiling_date("hours") |> 
+  tibble(x = _) |> 
+  ggplot() + 
+  aes(tz = x) + 
+  ggtz.wheel::chart_tz_wheel() + 
+  ggtz.wheel::geom_text_places()
+
+
+
+
+
+```
+
+
+
+## Closing remarks, Other Relevant Work, Caveats
