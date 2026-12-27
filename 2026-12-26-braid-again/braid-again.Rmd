@@ -91,13 +91,11 @@ library(tidyverse)
 
 compute_panel_braid <- function(data, scales){
   
-data |>
+wide_data <- data |>
   arrange(x) |> 
-  mutate(group = group |> as.character() |> as.factor() |> as.numeric()) |> 
-  pivot_wider(names_from = group, values_from = y, names_prefix = "y") ->
-wide_data
-  
-  
+  mutate(group = colour |> as.character() |> as.factor() |> as.numeric()) |> 
+  pivot_wider(names_from = group, values_from = y, names_prefix = "y")
+
 
 observed_probs <- (wide_data$x - min(wide_data$x))/(max(wide_data$x)- min(wide_data$x))
 q_linear <- approxfun(x = observed_probs, y = wide_data$x)
@@ -109,30 +107,99 @@ out_y1 <- qy_linear(0:100/100)
 qy2_linear <- approxfun(x = observed_probs, y = wide_data$y2)
 out_y2 <- qy2_linear(0:100/100)
 
+color_factors <- data$colour |> as.character() |> as.factor() |> levels()
 
 data.frame(x = out_x,
        y1 = out_y1,
-       y2 = out_y2, 
+       y2 = out_y2,
        ymin = out_y1,
-       ymax = out_y2) |> 
-  mutate(y = y1, 
-         fill = y1 > y2) |> 
-  crossing(data |> select(PANEL, group) |> mutate(colour = "red"))
+       ymax = out_y2) |>
+  mutate(y = y1,
+         fill_groups = (y1 > y2) |> ifelse(color_factors[1], color_factors[2])) |>
+  crossing(data |> select(PANEL, group = colour))
 
 }
+
+
+gapminder::gapminder |>
+  filter(country %in% c("Netherlands", "Denmark")) |> 
+  arrange(year) |>
+  rename(x = year, y = gdpPercap, colour = country) |>
+  mutate(PANEL = 1) |>
+  compute_panel_braid()
+
 
 
 
 gapminder::gapminder |>
   filter(country %in% c("Netherlands", "Denmark")) |> 
-  arrange(year) |> 
   ggplot() + 
-  aes(x = year, y = gdpPercap, group = country) + 
-  geom_line() + 
-  geom_ribbon(stat = compute_panel_braid |> statexpress:::qstat_panel())
+  aes(x = year, y = gdpPercap, colour = country) + 
+  geom_ribbon(alpha = .2, stat = compute_panel_braid |> 
+                statexpress:::qstat_panel(default_aes = aes(fill = after_stat(fill_groups)))) +
+  geom_line()
+
+
+StatBraid <- ggproto("StatBraid", 
+                     Stat, 
+                     compute_panel = compute_panel_braid,
+                     default_aes = aes(fill = after_stat(fill_groups)),
+                     required_aes = c("x", "y", "colour")
+                     )
+
+stat_braid <- make_constructor(StatBraid, geom = GeomRibbon)
+geom_braid <- make_constructor(stat = StatBraid, x = GeomRibbon)
+
+gapminder::gapminder |>
+  filter(country %in% c("Netherlands", "Denmark")) |> 
+  ggplot() + 
+  aes(x = year, 
+      y = gdpPercap, 
+      colour = country) + 
+  geom_braid(alpha = .2) +
+  geom_line() 
+
+last_plot() +
+  labs(fill = NULL, color = NULL)
+
+
+labs_braid <- function(name = NULL){
+  
+  labs(fill = name, color = name)
+  
+}
+
+last_plot() + 
+  labs_braid("Country")
+
+
+gapminder::gapminder |>
+  filter(country %in% c("Netherlands", "Denmark", 
+                        "Argentina", "Chile")) |>
+  mutate(group = case_when(country %in% c("Netherlands", "Denmark") ~ "N&D", 
+                           TRUE ~"A&C")) |>
+  ggplot() + 
+  aes(x = year, 
+      y = gdpPercap, 
+      colour = country) + 
+  geom_braid(alpha = .2) +
+  geom_line() +
+  facet_wrap(~group) + 
+  labs_braid()
 
 
 
+
+{gapminder::gapminder |>
+  filter(country %in% c("Netherlands", "Denmark")) |> 
+  ggplot() + 
+  aes(x = year) +  
+  aes(y = gdpPercap) + 
+  geom_line() +
+  aes(colour = country) + 
+  geom_braid(alpha = .2) + 
+  labs_braid()} |>
+  codehover::ch_hover()
 
 ```
 

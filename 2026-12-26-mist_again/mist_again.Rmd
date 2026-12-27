@@ -79,31 +79,114 @@ gapminder::gapminder |>
              pch = 21,
              size = 3,
              stroke = 1)
-  
 
-filter_to_last <- function(data, scales){
+
+gapminder::gapminder |> 
+  filter(country == "Afghanistan") |>
+  mutate(id = row_number()) |>
+  ggplot() + 
+  aes(year, gdpPercap) + 
+  geom_area(fill = up_down_gradient()) + 
+  geom_line() + 
+  aes(color = "blue" |> I()) + 
+  aes(fill = "blue" |> I(), shape = ) + 
+  geom_point()
+  geom_point(data = . %>% filter(year == max(year)), 
+             color = "white", 
+             fill = "blue",
+             pch = 21,
+             size = 3,
+             stroke = 1)
+  
+  
+gapminder::gapminder |> 
+  filter(country == "Afghanistan") |>
+  mutate(id = row_number()) |>
+  ggplot() + 
+  aes(year, gdpPercap) + 
+  geom_area()  
+```
+
+
+# Stats, layers and bundling
+
+```{r}
+
+compute_group_max_x <- function(data, scales){
   
   data |> filter(x == max(x))
   
 }
 
+StatMaxX <- ggproto("StatMaxX", Stat, compute_group = compute_group_max_x)
 
-chart_mist <- function(...,
-    color = "black", 
-    .geom_area = geom_area(..., fill = up_down_gradient(color)),
+endpoint_aes <- aes(shape = 21, 
+                    colour = from_theme(colour %||% paper), 
+                    fill = from_theme(fill %||% ink),
+                    size = from_theme(pointsize * 3),
+                    stroke = from_theme(borderwidth/2))
+GeomEndpoint <- ggproto("GeomEndpoint", GeomPoint, 
+                        default_aes = GeomPoint$default_aes |> modifyList(endpoint_aes))
+
+geom_endpoint <- make_constructor(GeomEndpoint, stat = StatMaxX)
+
+
+compute_group_mist <- function(data, scales, expand = .2){
+  
+  data |> mutate(ymax = y, 
+                 yspan = max(data$y) - min(data$y),
+                 ymin = min(data$y) - yspan * expand)
+  
+}
+
+StatMist <- ggproto("StatMist", Stat, 
+                    compute_group = compute_group_mist)
+
+mist_aes <- aes(fill = up_down_gradient(after_scale(color)))
+GeomMist <- ggproto("GeomMist", GeomRibbon, 
+                    default_aes = GeomRibbon$default_aes |> 
+                      modifyList(mist_aes))
+
+
+geom_mist0 <- make_constructor(GeomRibbon, stat = StatMist, color = NA)
+
+geom_mist <- function(..., color = "black", fill = up_down_gradient(color)){
+
+  list(aes(color = color |> I()),
+  geom_mist0(..., color = NA, fill = fill))
+  
+}
+
+
+
+library(gapminder)
+
+
+gapminder |> 
+  filter(country == "New Zealand") |> 
+  ggplot() + 
+  aes(x = year) + 
+  aes(y = pop) + 
+  geom_mist() +
+  geom_line() + 
+  geom_endpoint() 
+
+last_plot() + 
+  aes(color = "blue" |> I())
+
+
+chart_mist <- function(..., 
+                       color = "black",
+    .geom_mist = geom_mist(..., fill = up_down_gradient(color)),
     .geom_line = geom_line(..., color = color),
-    .geom_endpoint = stat_manual(..., fun = filter_to_last,
-             color = "white", 
-             fill = color,
-             pch = 21,
-             size = 3,
-             stroke = 1),
+    .geom_endpoint = geom_endpoint(..., fill = color),
     .theme = theme(panel.grid.minor.x = element_blank(),
                    panel.grid.major.x = element_blank(),
                    panel.grid.minor.y = element_blank(),
                    panel.grid.major.y = element_line(linewidth = .3))){
   
-   list(.geom_area, 
+   list(
+     .geom_mist, 
         .geom_line, 
         .geom_endpoint,
         .theme,
@@ -112,6 +195,7 @@ chart_mist <- function(...,
   
   
 }
+
 
 library(gapminder)
 
@@ -128,6 +212,19 @@ last_plot() +
   gapminder |> filter(country == "New Zealand" | 
                   country == "Australia") + 
   facet_wrap(~country)
+
+
+layer_data()
+
+
+gapminder |> 
+  filter(country == "New Zealand") |> 
+  ggplot() + 
+  aes(x = year) + 
+  aes(y = pop) + 
+  chart_mist()
+
+
 
 
 ```
