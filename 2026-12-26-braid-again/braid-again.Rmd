@@ -1,0 +1,140 @@
+---
+title: "another experiment"
+author: "Evangeline Reynolds"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: TRUE
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+options(tidyverse.quiet = TRUE)
+```
+
+
+
+
+## Intro Thoughts
+
+
+## Status Quo
+
+```{r}
+library(tidyverse)
+
+```
+
+## Experiment
+
+```{r}
+probs <- c(0.05, 0.25, 0.50, 0.75, 0.95) 
+vals  <- c(10,   25,   40,   65,   110)
+q_linear <- approxfun(x = probs, y = vals)
+
+# Evaluate at new probabilities
+q_linear(c(0.10, 0.50, 0.80))
+
+
+0:10/10
+
+# trade-balance charts
+
+
+
+gapminder::gapminder |>
+  filter(country %in% c("Netherlands", "Denmark")) |> 
+  arrange(year) |> 
+  ggplot() + 
+  aes(x = year, y = gdpPercap, color = country) + 
+  geom_line()
+
+
+gapminder::gapminder |>
+  filter(country %in% c("Netherlands", "Denmark")) |> 
+  arrange(year) |> 
+  select(x = year, y = gdpPercap, color = country) |> 
+  mutate(color = color |> as.character() |> as_factor() |> as.numeric()) |> 
+  pivot_wider(names_from = color, values_from = y, names_prefix = "y") ->
+easy_data
+
+
+observed_probs <- (easy_data$x - min(easy_data$x))/(max(easy_data$x)- min(easy_data$x))
+q_linear <- approxfun(x = observed_probs, y = easy_data$x)
+out_x <- q_linear(0:100/100)
+
+qy_linear <- approxfun(x = observed_probs, y = easy_data$y1)
+out_y1 <- qy_linear(0:100/100)
+
+qy2_linear <- approxfun(x = observed_probs, y = easy_data$y2)
+out_y2 <- qy2_linear(0:100/100)
+
+
+data.frame(x = out_x,
+           y1 = out_y1,
+           y2 = out_y2) |>
+  ggplot() + 
+  aes(x = x, y = y1) + 
+  geom_line(color = "salmon") + 
+  geom_point(aes(y = y2), color = "cadetblue3") 
+  
+last_plot() +
+  geom_ribbon(alpha = .2, aes(fill = y1 > y2, ymin = out_y1, ymax = out_y2))
+```
+
+
+
+# create a layer...
+
+```{r, error = T}
+library(tidyverse)
+
+compute_panel_braid <- function(data, scales){
+  
+data |>
+  arrange(x) |> 
+  mutate(group = group |> as.character() |> as.factor() |> as.numeric()) |> 
+  pivot_wider(names_from = group, values_from = y, names_prefix = "y") ->
+wide_data
+  
+  
+
+observed_probs <- (wide_data$x - min(wide_data$x))/(max(wide_data$x)- min(wide_data$x))
+q_linear <- approxfun(x = observed_probs, y = wide_data$x)
+out_x <- q_linear(0:100/100)
+
+qy_linear <- approxfun(x = observed_probs, y = wide_data$y1)
+out_y1 <- qy_linear(0:100/100)
+
+qy2_linear <- approxfun(x = observed_probs, y = wide_data$y2)
+out_y2 <- qy2_linear(0:100/100)
+
+
+data.frame(x = out_x,
+       y1 = out_y1,
+       y2 = out_y2, 
+       ymin = out_y1,
+       ymax = out_y2) |> 
+  mutate(y = y1, 
+         fill = y1 > y2) |> 
+  crossing(data |> select(PANEL, group) |> mutate(colour = "red"))
+
+}
+
+
+
+gapminder::gapminder |>
+  filter(country %in% c("Netherlands", "Denmark")) |> 
+  arrange(year) |> 
+  ggplot() + 
+  aes(x = year, y = gdpPercap, group = country) + 
+  geom_line() + 
+  geom_ribbon(stat = compute_panel_braid |> statexpress:::qstat_panel())
+
+
+
+
+```
+
+
+## Closing remarks, Other Relevant Work, Caveats

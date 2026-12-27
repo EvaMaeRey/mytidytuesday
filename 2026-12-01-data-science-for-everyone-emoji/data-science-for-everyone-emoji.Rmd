@@ -163,11 +163,76 @@ Sys.time() |> lubridate::ceiling_date("hours") |>
   ggtz.wheel::chart_tz_wheel() + 
   ggtz.wheel::geom_text_places()
 
+c("America/Denver",
+        "America/Denver",
+        "America/Chicago",
+        "America/San_Francisco",
+        "America/New_York",
+        "Australia/Melbourne", 
+        "Europe/Amsterdam",
+        "Europe/Berlin",
+        "Europe/London",
+        "America/Buenos_Aires",
+        "America/Santiago",
+        "Africa/Kampala",
+        "Pacific/Auckland") |> 
+  tibble(x = _) |> 
+  ggplot() + 
+  aes(tz = x) + 
+  ggtz.wheel::chart_tz_wheel() + 
+  ggtz.wheel::geom_text_places()
 
+
+ggtz.wheel <- function(tz){
+  
+  ggplot() + 
+  aes(tz = {{tz}}) + 
+  ggtz.wheel::chart_tz_wheel() + 
+  ggtz.wheel::geom_text_places()
+  
+}
+
+c("America/Denver",
+        "America/Denver",
+        "America/Chicago",
+        "America/San_Francisco",
+        "America/New_York",
+        "Australia/Melbourne", 
+        "Europe/Amsterdam",
+        "Europe/Berlin",
+        "Europe/London",
+        "America/Buenos_Aires",
+        "America/Santiago",
+        "Africa/Kampala",
+        "Pacific/Auckland") |>
+  ggtz.wheel()
 
 
 
 ```
+
+
+```{r}
+
+ggpie <- function(fill,
+                  mapping = aes(fill = {{fill}}), 
+                  .mapping = aes(x = factor(1)),
+                  .geom_bar = geom_bar(width = 1, position = "fill"), 
+                  .coord = coord_polar(theta = "y", direction = 1), 
+                  .labs = labs(x = NULL, y = NULL, fill = NULL),
+                  .theme = theme_void(),
+                  .other = NULL) {
+  
+    ggplot(mapping = mapping) +
+    list(.mapping, .geom_bar, .coord, .labs, .theme, .other) # bundled specification
+  
+}
+
+c("dog", "dog", "dog", "cat", "cat") |> ggpie()
+
+
+```
+
 
 
 

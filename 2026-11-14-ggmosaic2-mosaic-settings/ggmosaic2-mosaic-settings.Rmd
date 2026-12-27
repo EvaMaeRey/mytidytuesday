@@ -8,7 +8,7 @@ output:
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = TRUE, dev = "ragg_png")
 options(tidyverse.quiet = TRUE)
 ```
 
@@ -22,7 +22,7 @@ library(tidyverse)
 
 ## Experiment
 
-```{r}
+```{r, eval = F}
 library(ggmosaic2)
 
 hair_freq <- as.data.frame(HairEyeColor)
@@ -108,7 +108,127 @@ ggforce::geom_autohistogram
 
 ```
 
+```{r}
+library(ggmosaic2)
+# Short Sex labels, so they fit in the narrow columns of three-way mosaics
+HEC <- HairEyeColor
+dimnames(HEC)$Sex <- c("M", "F")
+hec <- as.data.frame(HEC)
+theme_set(theme_mosaic(base_size = 12))
 
+library(tidyverse)
+library(ggmosaic2)
+# Short Sex labels, so they fit in the narrow columns of three-way mosaics
+HEC <- HairEyeColor
+dimnames(HEC)$Sex <- c("M", "F")
+hec <- as.data.frame(HEC) |> tidyr::uncount(Freq)
+theme_set(theme_mosaic(base_size = 12))
+
+# ggplot(hec, aes(x = product(Hair, Eye), weight = Freq)) +
+#   mosaic_settings(expected = "independence", area = "expected") +
+#   geom_mosaic() +
+#   geom_mosaic_text(display_values = "observed", format_digits = 0) +
+#   scale_fill_residual() +
+#   labs(title = "Observed counts in expected-area cells")
+
+
+ggplot(hec) +
+  aes(x = product(Hair, Eye)) +
+  mosaic_settings(expected = "independence", area = "expected") +
+  geom_mosaic() +
+  geom_mosaic_text(display_values = "observed", format_digits = 0) +
+  scale_fill_residual() +
+  labs(title = "Observed counts in expected-area cells")
+
+
+# add an indicator for crew
+titanic2 <- titanic |> 
+  mutate(ind_crew = ifelse(Class == "Crew", "Crew", "Passenger") |> fct_rev()) |>
+  mutate(survived = (Survived == "Yes") |> ifelse("Survived", "Perished"))
+
+theme_mosaic() |> theme_set()
+
+titanic2 |>
+  ggplot() + 
+  aes(x = product("All", "All"))  + 
+  geom_mosaic() + 
+  geom_mosaic_text(display_values = "observed", size = 6) + 
+  labs(title = "There were 2201 people aboard the titanic")
+  
+  
+last_plot() +
+  labs(title = "Let's look at the split between crew and passengers") + 
+  aes(x = product("All", ind_crew))
+
+last_plot() + 
+  labs(title = "And what's the split between survived and perished?") +
+  aes(x = product(Survived, "All")) +
+  labs(caption = "Michael and Gavin 🤩👋: I wondered if geom_mosaic_text allows showing conditional percentages? I haven't totally dug in so sorry if I missed this!" |> str_wrap(50)) 
+
+last_plot() + 
+  labs(title = "Hopefully students will 'feel' the burning question:  Did crew have better chance of survival than passengers? Worse chance? What would we expect for equal chances for crew and passengers" |> str_wrap(width = 50))
+
+last_plot() + 
+  labs(subtitle = "What would this plot look like if chances are the same for crew and passengers? (overlay last two plots mentally)" |> str_wrap(50)) + 
+  labs(caption = "ggmosaic authors 🙌👋:  I guess my dream would be to just easily show basic expected vals presented - no residuals discussion brought in though.  Is that possible with ggmosaic2?  I think it is kind of possible if you set the fill (instead of using default), but then I'm unsure of how to flip back from expected to observed later - I guess this should be possible using mosaic_settings(). Have I just not figured out how to do this?" |> str_wrap(50))
+
+last_plot() + 
+  labs(title = "The big reveal - what are the actual numbers!?!") +
+  aes(x = product(Survived, ind_crew)) 
+
+last_plot() + 
+  aes(fill = "green" |> I()) + 
+  labs(caption = "This could be a fun data viz brain breather moment.  Let's set the fill")
+
+last_plot() + 
+  aes(fill = Survived) + 
+  labs(caption = "That doesn't look very good and isn't very helpful.. So now let's overwrite -- mapping the fill... Double encode survival to verticle position and fill" |> str_wrap(50))
+
+last_plot() + 
+  labs(subtitle = "So, was the survival rate higher or lower for crew?") 
+
+last_plot() + 
+  labs(title = "how much do actual values differ from expected") +
+  mosaic_settings(expected = "independence", area = "expected") + 
+  labs(caption = "ggmosaic authors 👋:  I think I expected geom_mosaic_text numbers to update with the updated settings? Do you think they should?" |> str_wrap(50)) 
+
+
+last_plot() + 
+  aes(fill = NULL) + 
+  labs(subtitle = "*How* different is expected from observed - How do we quantify this statistically") + 
+  labs(caption = "This feels like too big of conceptual leap for the classroom - I wonder if ggmosaic can help us take smaller steps... - it *is* really cool that you can get this plot in a way that feels 'gg' and is concise!" |> str_wrap(50))
+  
+
+
+{titanic2 |>
+  ggplot() + 
+  aes(x = product("All", "All"))  + 
+  geom_mosaic() + 
+  geom_mosaic_text(display_values = "observed", size = 6) + 
+  labs(title = "There were 2201 people aboard the titanic") +
+  labs(title = "Lets look at the split between crew and passengers") + 
+  aes(x = product("All", ind_crew)) + 
+  labs(title = "And whats the split between survived and perished?") +
+  aes(x = product(Survived, "All")) +
+  labs(title = "Did crew have better chance of survival than passengers? Worse chance? What would we expect for equal chances for crew and passengers" |> str_wrap(50)) + 
+  labs(subtitle = "What would this plot look like if chances are the same for crew and passengers? (overlay last two plots mentally)" |> str_wrap(50)) + 
+  labs(title = "What are the actual numbers!?!") +
+  aes(x = product(Survived, ind_crew)) + 
+  labs(subtitle = "Pause: a fun data viz brain breather moment.  Lets *set* the fill") +
+  aes(fill = "green" |> I()) + 
+  labs(subtitle = "Lets *map* colors - more classic mosaic plot move") +
+  aes(fill = Survived) + 
+  labs(subtitle = "So, was the survival rate higher or lower for crew?") +
+  labs(title = "How much do actual values differ from expected...") +
+  mosaic_settings(expected = "independence", area = "expected") + 
+  labs(title = "And quantifying this difference *statistically*?") +
+  aes(fill = NULL) } |> 
+  codehover::ch_hover()
+
+
+
+
+```
 
 
 ## Closing remarks, Other Relevant Work, Caveats

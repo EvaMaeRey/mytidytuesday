@@ -1,0 +1,241 @@
+---
+title: "another experiment"
+author: "Evangeline Reynolds"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: TRUE
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+options(tidyverse.quiet = TRUE)
+```
+
+
+
+
+## Intro Thoughts
+
+
+## Status Quo
+
+```{r}
+library(tidyverse)
+library(ggstamp)
+
+
+
+ggcanvas() + 
+  stamp_polygon(size = 4, fill = "grey95") +
+  theme_void() +
+  stamp_rect(xmin = -.6, ymin = -.4,
+             xmax = .6, ymax = .4,
+             linetype = "dashed", color = "white", size = 1.5,
+             fill = NA
+             ) + 
+  stamp_rect(xmin = -.6, ymin = -.4,
+             xmax = .3, ymax = .2, color = "black", size = 1.5,
+             fill = NA
+             )  + 
+  stamp_arrow(x = .3 + .025, y = .2 + .025,
+              xend = .6, yend = .4) + 
+  stamp_point(x = 0:5/7-.5, 
+              color = c("lightblue","skyblue","blue", "darkblue", "midnightblue", "black"),
+              y = 0+c(1,2,3,2-.2, 3-.2, 4-.2)/6-.5)
+
+
+
+```
+
+
+```{r}
+library(tidyverse)
+library(ggstamp)
+stamp_ploygon_hollow <- function(...){stamp_polygon(fill = NA, ...)}
+
+{ggcanvas() + 
+  stamp_ploygon_hollow(radius = 6/10, size = 6/5) + 
+  stamp_ploygon_hollow(radius = 7/10, size = 7/5) + 
+  stamp_ploygon_hollow(radius = 8/10, size = 8/5) + 
+  stamp_ploygon_hollow(radius = 9/10, size = 9/5) + 
+  stamp_ploygon_hollow(radius = 10/10, size = 10/5) + 
+  theme_void() + 
+  aes(color = "cadetblue2" |> I()) + 
+  stamp_polygon(fill = grid::linearGradient(c("grey", "transparent"))) +
+  stamp_png(png = "ggplot2_logo.png", width = 1) } |>
+  codehover::ch_hover()
+
+
+
+```
+
+
+
+```{r}
+knitr::opts_chunk$set(eval = F)
+
+```
+
+## Experiment
+
+```{r}
+library(grid)
+
+## hex
+t <- seq(0, 2*pi, length.out=7)[-7] + pi/2
+r <- .4
+x <- .5 + r*cos(t)
+y <- .5 + r*sin(t)
+bg <- "#222"
+lwd <- 5
+
+## ggplot
+ggx <- .25
+ggy <- .35
+ggwidth <- .4
+ggheight <- .2
+ggbg <- "grey90"
+ggbg2 <- "grey80"
+
+## extenders
+extx <- ggx
+exty <- ggy
+## Gold
+## extbg <- "#EFBF04"
+## Pohutukawa
+## extbg <- "#C40D3E"
+## Flower
+extbg <- "#FFBD00"
+extwidth <- .5
+extheight <- .3
+
+nshadow <- 3
+gradwidth <- seq(ggwidth, extwidth, length.out=nshadow + 2)
+gradheight <- seq(ggheight, extheight, length.out=nshadow + 2)
+gradbg <- colorRampPalette(c(ggbg, extbg))(nshadow + 2)
+gradgrad <- radialGradient(c("white", "transparent"), r1=.2)
+gradmask <- circleGrob(extx + extwidth, exty + extheight,
+                       r=.2,
+                       gp=gpar(col=NA, fill=gradgrad))
+notrun <- function() {
+    gradgrad <- linearGradient(c("white", "transparent"),
+                               x1=1, y1=1, x2=.5, y2=.5)
+    gradmask <- rectGrob(extx, exty, extwidth, extheight,
+                         just=c("left", "bottom"),
+                         gp=gpar(col=NA, fill=gradgrad))
+}
+
+## Draw
+svg("hex.svg", bg="transparent")
+grid.newpage()
+grid.polygon(x, y, gp=gpar(col=bg, fill=bg, lwd=20))
+pushViewport(viewport(mask=as.mask(gradmask, "alpha")))
+for (i in 1:nshadow) {
+    grid.rect(ggx, ggy, gradwidth[i + 1], gradheight[i + 1],
+              just=c("left", "bottom"),
+              gp=gpar(col=gradbg[i + 1], fill=NA, lwd=lwd))
+}
+popViewport()
+pushViewport(viewport(extx, exty, extwidth, extheight,
+                      just=c("left", "bottom")))
+grid.rect(gp=gpar(col=extbg, fill=NA, lwd=lwd))
+popViewport()
+grid.rect(ggx, ggy, ggwidth, ggheight,
+          just=c("left", "bottom"),
+          gp=gpar(col=ggbg2, fill=ggbg2, lwd=lwd))
+pushViewport(viewport(ggx, ggy, ggwidth, ggheight,
+                      just=c("left", "bottom")),
+             viewport(width=unit(1, "npc") - unit(4, "mm"),
+                      height=unit(1, "npc") - unit(4, "mm")))
+grid.segments(0, 1:2/3, 1, 1:2/3, gp=gpar(col=ggbg, lwd=lwd))
+grid.segments(1:3/4, 0, 1:3/4, 1, gp=gpar(col=ggbg, lwd=lwd))
+dx <- seq(.1, .9, length.out=6)
+dy <- c(seq(.2, .7, length.out=3), seq(.3, .8, length.out=3))
+grid.lines(dx, dy, gp=gpar(col=bg, lwd=lwd))
+grid.circle(dx, dy, r=unit(3, "mm"), gp=gpar(col=bg, fill=bg))
+popViewport(2)
+## grid.segments(0, .75, 1, .75, gp=gpar(col="white"))
+grid.text("ggplot2", .5, .725, just="centre",
+          gp=gpar(col=ggbg, fontsize=35, fontface="bold", fontfamily="mono"))
+## grid.segments(0, .25, 1, .25, gp=gpar(col="white"))
+grid.text("extenders", .5, .275, just="centre",
+          gp=gpar(col=extbg, fontsize=35, fontface="bold", fontfamily="mono"))
+dev.off()
+```
+
+
+```{r}
+## Expand on original ggplot2 hex sticker
+
+library(grid)
+library(png)
+
+## hex
+t <- seq(0, 2*pi, length.out=7)[-7] + pi/2
+bg <- "#424242" ## "#222"
+lwd <- 10
+
+
+download.file("https://ggplot2.tidyverse.org/logo.png", destfile = "ggplot2_logo.png"  )
+
+## ggplot
+img <- readPNG("ggplot2_logo.png")
+ggx <- .5
+ggy <- .5
+ggwidth <- .35
+ggheight <- .35
+ggbg <- "grey90"
+ggbg2 <- "grey80"
+
+## extenders
+extx <- ggx
+exty <- ggy
+## Gold
+## extbg <- "#EFBF04"
+## Pohutukawa
+## extbg <- "#C40D3E"
+## Flower
+## extbg <- "#FFBD00"
+## ggplot2 hex blue
+extbg <- "#51A7F9"
+
+extwidth <- .8
+extheight <- .8
+
+nshadow <- 3
+gradlwd <- seq(5, lwd, length.out=nshadow + 2)
+gradr <- seq(ggwidth/2, extwidth/2, length.out=nshadow + 2)
+gradbg <- colorRampPalette(c(ggbg, extbg))(nshadow + 2)
+gradgrad <- radialGradient(c("white", "transparent"), r1=.2)
+gradmask <- circleGrob(.5, .9, 
+                       r=.5,
+                       gp=gpar(col=NA, fill=gradgrad))
+
+hex <- function(r=.4, col, bg, lwd) {
+    x <- .5 + r*cos(t)
+    y <- .5 + r*sin(t)
+    grid.polygon(x, y, gp=gpar(col=col, fill=bg, lwd=lwd))
+}
+
+## Draw
+svg("hex-2.svg", bg="transparent")
+grid.newpage()
+hex(col=extbg, bg=bg, lwd=lwd)
+pushViewport(viewport(mask=as.mask(gradmask, "alpha")))
+for (i in 1:nshadow) {
+    hex(gradr[i + 1], col=gradbg[i + 1], bg=NA, lwd=gradlwd[i + 1])
+}
+popViewport()
+grid.raster(img, ggx, ggy, ggwidth)
+## grid.segments(0, .25, 1, .25, gp=gpar(col="white"))
+grid.text("extenders", .5, .275, just="centre",
+          gp=gpar(col=extbg, fontsize=35, fontface="bold", fontfamily="mono"))
+dev.off()
+
+```
+
+
+
+
+## Closing remarks, Other Relevant Work, Caveats
