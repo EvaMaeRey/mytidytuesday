@@ -89,7 +89,7 @@ last_plot() +
 ```{r, error = T}
 library(tidyverse)
 
-compute_panel_braid <- function(data, scales){
+compute_panel_braid <- function(data, scales, direction = "down"){
   
 wide_data <- data |>
   arrange(x) |> 
@@ -109,13 +109,15 @@ out_y2 <- qy2_linear(0:100/100)
 
 color_factors <- data$colour |> as.character() |> as.factor() |> levels()
 
+direction_logical <- if(direction == "down"){out_y1 > out_y2}else{ out_y1 < out_y2}
+
 data.frame(x = out_x,
        y1 = out_y1,
        y2 = out_y2,
        ymin = out_y1,
        ymax = out_y2) |>
   mutate(y = y1,
-         fill_groups = (y1 > y2) |> ifelse(color_factors[1], color_factors[2])) |>
+         fill_groups = (direction_logical) |> ifelse(color_factors[1], color_factors[2])) |>
   crossing(data |> select(PANEL, group = colour))
 
 }
@@ -251,7 +253,7 @@ ggplot(trade_long) +
   aes(y = value) + 
   geom_line() +
   aes(colour = flow) + 
-  geom_braid(alpha = .1) + 
+  geom_braid(alpha = .1, direction = "up") + 
   labs_braid()
 
 
